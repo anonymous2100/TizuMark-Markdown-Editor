@@ -1,6 +1,6 @@
 [package]
 name = "tuzimark"
-version = "1.2.7"
+version = "1.2.8"
 description = "A lightweight cross-platform Markdown editor"
 authors = ["TuziMark"]
 edition = "2021"

@@ -176,6 +176,7 @@ test('sidebar-tabs: 打开工作区文件夹切到文件夹标签页', async () 
     const origAdd = ed.addRecentWorkspace;
     ed.addRecentWorkspace = () => {};
     ed.startFolderWatch = async () => {};
+    ed._promptAllDirtyTabs = async () => true;
     await ed.openFolderPath('/root');
     assert.ok(!w.document.getElementById('folder-panel').classList.contains('hidden'), '打开工作区应展示文件树');
     assert.strictEqual(ed.settings.sidebarTab, 'files', '打开工作区应持久化为 files');
@@ -319,6 +320,7 @@ test('files: 自动带出的文件树跟随后续文件；用户显式打开的�
     assert.ok(labels.includes('other2.md') && labels.includes('sub'), '应列出新目录下的全部条目');
 
     // 用户显式打开工作区后 → 不再跟随
+    ed._promptAllDirtyTabs = async () => true;
     await ed.openFolderPath('/root');
     assert.strictEqual(ed.workspaceFolder, '/root');
     await ed.openFilePath('/elsewhere/x.md');
@@ -602,6 +604,8 @@ test('sidebar-tabs: 「上一级」按钮切换到上级目录 + 到根禁用', 
     let sidebarCount = 0;
     let renderCount = 0;
     ed.showLoading = () => { loadingCount++; };
+    // 切换文件夹会先处理脏标签（jsdom 初始文档即为脏态），测试里直接放弃
+    ed.showSaveDialog = async () => 'discard';
     ed.showSidebar = () => { sidebarCount++; };
     ed.renderFolderTree = async () => { renderCount++; };
     ed.startFolderWatch = () => {};
